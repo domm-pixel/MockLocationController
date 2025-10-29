@@ -129,21 +129,30 @@ class MainActivity : AppCompatActivity() {
             maxDistance = min(centerX, centerY) - 30f // 핸들 반지름 고려
         }
         
-        joystickHandle.setOnTouchListener { _, event ->
+        // 컨테이너에서 터치 이벤트 처리
+        joystickContainer.setOnTouchListener { view, event ->
+            val containerX = event.x
+            val containerY = event.y
+            
             when (event.action) {
                 MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE -> {
-                    val x = event.x
-                    val y = event.y
+                    // 중앙에서의 거리 계산
+                    val deltaX = containerX - centerX
+                    val deltaY = containerY - centerY
+                    val distance = sqrt(deltaX.pow(2) + deltaY.pow(2))
                     
-                    val distance = sqrt((x - centerX).pow(2) + (y - centerY).pow(2))
+                    // 최대 거리 제한
                     val clampedDistance = min(distance, maxDistance)
                     
-                    val angle = atan2(y - centerY, x - centerX)
-                    val newX = centerX + clampedDistance * cos(angle)
-                    val newY = centerY + clampedDistance * sin(angle)
+                    // 각도 계산
+                    val angle = if (distance > 0) atan2(deltaY, deltaX) else 0f
                     
-                    joystickHandle.x = newX - joystickHandle.width / 2f
-                    joystickHandle.y = newY - joystickHandle.height / 2f
+                    // 핸들 위치 계산
+                    val newX = centerX + clampedDistance * cos(angle) - joystickHandle.width / 2f
+                    val newY = centerY + clampedDistance * sin(angle) - joystickHandle.height / 2f
+                    
+                    joystickHandle.x = newX
+                    joystickHandle.y = newY
                     
                     // 위치 업데이트 (조이스틱 방향에 따라) - 시속 60km/h 정도로 조정
                     val moveDistance = clampedDistance / maxDistance
@@ -162,7 +171,7 @@ class MainActivity : AppCompatActivity() {
                     
                     true
                 }
-                MotionEvent.ACTION_UP -> {
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                     // 조이스틱을 중앙으로 되돌리기
                     joystickHandle.animate()
                         .x(centerX - joystickHandle.width / 2f)
@@ -173,6 +182,12 @@ class MainActivity : AppCompatActivity() {
                 }
                 else -> false
             }
+        }
+        
+        // 핸들도 터치 가능하도록 설정
+        joystickHandle.setOnTouchListener { view, event ->
+            // 컨테이너의 터치 이벤트로 전달
+            joystickContainer.onTouchEvent(event)
         }
     }
     
@@ -281,21 +296,30 @@ class MainActivity : AppCompatActivity() {
             maxDistance = min(centerX, centerY) - 20f
         }
         
-        pipJoystickHandle.setOnTouchListener { _, event ->
+        // 컨테이너에서 터치 이벤트 처리 (PIP 모드에서 더 잘 작동)
+        pipJoystickContainer.setOnTouchListener { view, event ->
+            val containerX = event.x
+            val containerY = event.y
+            
             when (event.action) {
                 MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE -> {
-                    val x = event.x
-                    val y = event.y
+                    // 중앙에서의 거리 계산
+                    val deltaX = containerX - centerX
+                    val deltaY = containerY - centerY
+                    val distance = sqrt(deltaX.pow(2) + deltaY.pow(2))
                     
-                    val distance = sqrt((x - centerX).pow(2) + (y - centerY).pow(2))
+                    // 최대 거리 제한
                     val clampedDistance = min(distance, maxDistance)
                     
-                    val angle = atan2(y - centerY, x - centerX)
-                    val newX = centerX + clampedDistance * cos(angle)
-                    val newY = centerY + clampedDistance * sin(angle)
+                    // 각도 계산
+                    val angle = if (distance > 0) atan2(deltaY, deltaX) else 0f
                     
-                    pipJoystickHandle.x = newX - pipJoystickHandle.width / 2f
-                    pipJoystickHandle.y = newY - pipJoystickHandle.height / 2f
+                    // 핸들 위치 계산
+                    val newX = centerX + clampedDistance * cos(angle) - pipJoystickHandle.width / 2f
+                    val newY = centerY + clampedDistance * sin(angle) - pipJoystickHandle.height / 2f
+                    
+                    pipJoystickHandle.x = newX
+                    pipJoystickHandle.y = newY
                     
                     val moveDistance = clampedDistance / maxDistance
                     // PIP 모드에서도 같은 비율로 조정
@@ -309,7 +333,7 @@ class MainActivity : AppCompatActivity() {
                     
                     true
                 }
-                MotionEvent.ACTION_UP -> {
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                     pipJoystickHandle.animate()
                         .x(centerX - pipJoystickHandle.width / 2f)
                         .y(centerY - pipJoystickHandle.height / 2f)
@@ -319,6 +343,12 @@ class MainActivity : AppCompatActivity() {
                 }
                 else -> false
             }
+        }
+        
+        // 핸들도 터치 가능하도록 설정
+        pipJoystickHandle.setOnTouchListener { view, event ->
+            // 컨테이너의 터치 이벤트로 전달
+            pipJoystickContainer.onTouchEvent(event)
         }
     }
     
